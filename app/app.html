@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My parcels</title>
+<meta name="claude:search" content="A personal parcel tracker for online orders from many shops and couriers. It opens on the days left until the next parcel, over a drawn road where a small truck carries the item towards a house. Below are the parcels to come with photos, a check that delivered ones really arrived, and a gallery of past ones. Open a parcel for its journey, tracking link and a ready message to the shop. Add one by pasting a tracking number. Also known as an order tracker or delivery list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600..900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#fff,#0e1425);--ink:light-dark(#17233f,#eff3fd);--soft:light-dark(#59647f,#a5b0cb);--line:light-dark(#e6e9f0,#232d47);--wash:light-dark(#f0f3f9,#1c2541);
+--kraft:light-dark(#ecceA6,#b98d5b);--tape:light-dark(#dfbb8c,#a57a49);--stamp:light-dark(#6a4319,#3a230a);
+--sun:#ffb81c;--bad:light-dark(#b0321a,#ff9f88);--badwash:light-dark(#ffe7e0,#3c1b16);--road:light-dark(#17233f,#070b18);--dash:light-dark(#fff,#aebbdc);
+--ground:light-dark(#eef3fa,#0a0f1d);--card:light-dark(#fff,#18213a);--faint:light-dark(#bcc6d8,#52607f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+@supports(-webkit-touch-callout:none){html{font:-apple-system-body}}
+body,button,input,select,textarea{font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
+body{background:var(--ground);color:var(--ink);font-weight:600;line-height:1.4;overflow-x:clip}
+html:has(dialog[open]){overflow:hidden}
+.col{width:100%;max-width:1040px;margin-inline:auto;padding-inline:max(22px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-right))}
+button,.btn{font-size:1.0625rem;font-weight:800;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:12px}
+svg{display:block}.ic{width:1.35em;height:1.35em;fill:currentColor;stroke:currentColor;stroke-width:7;flex:none}
+
+/* The hero: how long, what, and the road home */
+header{--s1:light-dark(#b9defd,#111936);--s2:light-dark(#e9f5ff,#2a3b6c);--h1:light-dark(#abdcbc,#1f4049);--h2:light-dark(#7ec390,#16333b);--on:light-dark(#17233f,#f3f6ff);--orb:light-dark(#fffaea,#f8eecb);
+--truck:#ffb81c;--cab:#ff9d12;--under:#d9820b;background:linear-gradient(var(--s1),var(--s2));color:var(--on);padding-top:calc(env(safe-area-inset-top) + 14px);position:relative;overflow:hidden;transition:background .5s}
+header[data-mood=today]{--s1:light-dark(#ffc737,#3a2704);--s2:light-dark(#ffebb3,#7d5406);--h1:light-dark(#cdd06b,#46431a);--h2:light-dark(#96ba5a,#2e3213);--on:light-dark(#2a1c00,#ffebbd);--orb:light-dark(#fff5d6,#ffd166);--truck:light-dark(#fff,#ffb81c);--cab:light-dark(#f0603a,#ff9d12);--under:light-dark(#c9d1e0,#d9820b)}
+header[data-mood=needs]{--s1:light-dark(#ffb29d,#40140d);--s2:light-dark(#ffe3da,#7d2d1e);--h1:light-dark(#e8ac99,#4e231b);--h2:light-dark(#d28c78,#381711);--on:light-dark(#46130a,#ffded5);--orb:light-dark(#fff3ef,#ffb9a4)}
+header[data-mood=home]{--s1:light-dark(#a5e6c8,#0c3126);--s2:light-dark(#e7fbf1,#1f6048);--h1:light-dark(#8fd3a8,#1c4a3a);--h2:light-dark(#6bbd86,#14382c);--on:light-dark(#0c3a29,#dcfaec);--orb:light-dark(#fff,#f8eecb)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pill{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9375rem;font-weight:700;padding:0 14px 0 0;opacity:.82;text-align:left}
+.pill.busy .ic{animation:spin 1s linear infinite}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--on);color:var(--s2);flex:none}
+.say{padding-block:clamp(6px,2vw,28px) 4px;min-height:158px}
+h1{font:inherit}
+h1{letter-spacing:-.01em}
+#big{--max:88px;display:block;white-space:nowrap;font-size:var(--max);font-weight:900;line-height:.98;letter-spacing:-.035em}
+#what{display:block;font-size:1.375rem;font-weight:800;line-height:1.2;margin-top:10px;text-wrap:balance}
+#more{font-size:1.0625rem;margin-top:3px;max-width:34em;text-wrap:pretty}
+#more b{font-weight:800}
+#scene{position:relative;height:158px}
+#scene .hills{position:absolute;inset:auto 0 24px;width:100%;height:92px}
+#scene .orb{position:absolute;border-radius:50%;background:var(--orb);width:62px;height:62px;right:16%;bottom:92px;transition:.6s}
+[data-mood=today] #scene .orb{width:140px;height:140px;right:max(4px,calc(50% - 540px));bottom:14px}[data-mood=needs] #scene .orb{bottom:70px;opacity:.8}
+.stars{position:absolute;inset:0 0 70px;width:100%;height:100%;fill:light-dark(transparent,#ffffffb3)}
+.cloud{position:absolute;width:74px;left:9%;bottom:128px;fill:light-dark(#ffffffc7,transparent)}.cloud.two{width:46px;left:46%;bottom:112px;fill:light-dark(#ffffff94,transparent)}
+.stage{position:absolute;inset:0;height:100%}.stage>div{position:relative;height:100%}
+.road{position:absolute;inset:auto 0 0;height:25px;background:var(--road)}
+.lane{position:absolute;left:0;right:0;bottom:0;height:25px}
+.lane i{position:absolute;top:11px;height:3px;border-radius:2px}
+.lane i:first-child{left:-50vw;width:calc(50vw + var(--x));background:var(--dash)}
+.lane i:nth-child(2){left:var(--x);right:-50vw;background:repeating-linear-gradient(90deg,transparent 0 9px,var(--dash) 9px 20px);opacity:.5}
+.lane b{position:absolute;top:7px;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:var(--road);border:2.5px solid var(--dash);left:calc(var(--at)*(100% - 204px) + 52px)}
+.lane b.on{background:var(--dash)}
+#truck{position:absolute;bottom:19px;left:calc(var(--p)*(100% - 204px));width:108px;height:74px;transition:left 1.3s cubic-bezier(.2,.75,.2,1)}
+#truck.off{left:-220px}
+#truck svg.t{width:108px;height:74px;overflow:visible}
+#truck .w{transform-box:fill-box;transform-origin:center;animation:spin .5s linear 3}
+#cargo{position:absolute;left:5px;top:8px;width:68px;height:45px;border-radius:6px;overflow:hidden;background:#fff}[data-mood=today] #cargo{box-shadow:0 0 0 1px light-dark(#17233f1f,transparent)}
+#cargo .tile{width:100%;height:100%;border-radius:0}#cargo .tile img{object-fit:contain}
+#count{position:absolute;left:62px;top:-7px;min-width:26px;height:26px;border-radius:13px;background:var(--on);color:var(--s2);font-size:15px;font-weight:900;display:grid;place-items:center;padding:0 6px}
+.beam{fill:light-dark(transparent,#ffe08a42)}
+#house{position:absolute;right:-6px;bottom:24px;width:98px;height:106px;overflow:visible}
+#box{position:absolute;right:98px;bottom:24px;width:46px;height:46px}#box .tile{width:46px;height:46px;border-radius:10px}#box .tile svg{width:22px;height:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Things in the list */
+main{padding-block:0 40px}#find{margin-top:10px}[hidden]{display:none!important}
+h2{font-size:1.3125rem;font-weight:900;letter-spacing:-.01em;margin:22px 0 4px;text-wrap:balance}
+.tile{position:relative;display:grid;place-items:center;width:62px;height:62px;border-radius:17px;overflow:hidden;background:#fff;flex:none}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.09)}.tile:has(img)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #17233f1f}
+.kraft{background:linear-gradient(90deg,transparent 40%,var(--tape) 40% 60%,transparent 60%) var(--kraft);color:var(--stamp)}
+.kraft svg{width:52%;height:52%;fill:currentColor}
+.card{background:var(--card);border-radius:22px;margin-top:10px;box-shadow:0 1px 2px light-dark(#17233f14,transparent),0 12px 24px -18px light-dark(#17233f59,transparent)}
+.card.today{background:light-dark(#fff0c4,#3a2b0c)}.card.needs{background:var(--badwash)}.card.confirm{background:light-dark(#dcf6e8,#12372a)}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 16px 12px 12px;border-radius:22px;min-height:86px}
+@media(hover:hover){.row:hover{background:light-dark(#17233f08,#ffffff0a)}}.row:active{background:light-dark(#17233f0f,#ffffff14)}
+/* The road at the top, small: how far this parcel is */
+.lap{position:relative;display:block;height:18px;margin-top:5px;--x:calc(var(--p)*(100% - 46px))}
+.lap i{position:absolute;bottom:3px;height:2px;border-radius:2px}
+.lap i:first-child{left:0;width:var(--x);background:currentColor}
+.lap i:nth-child(2){left:calc(var(--x) + 25px);right:23px;background:repeating-linear-gradient(90deg,var(--faint) 0 5px,transparent 5px 10px)}
+.lap svg{position:absolute;bottom:0;width:20px;height:20px;stroke-width:0}.lap svg:nth-of-type(1){left:var(--x)}.lap svg:nth-of-type(2){right:0;color:var(--soft)}
+.needs .lap{color:var(--bad)}
+.name{display:block;font-size:1.0625rem;font-weight:800;line-height:1.22;overflow-wrap:anywhere;text-wrap:balance}
+.sub{display:block;font-size:.9375rem;font-weight:600;color:var(--soft);line-height:1.3;margin-top:2px}
+.cash{display:block;font-size:.9375rem;font-weight:800;margin-top:2px}
+.left{text-align:right;line-height:1.15;white-space:nowrap}.left b{font-size:1.5rem;font-weight:900;letter-spacing:-.02em}.left small{font-size:.9375rem;font-weight:800}.left .no{display:block;font-size:.8125rem;font-weight:700;color:var(--soft);margin-top:2px}
+.left .no:only-child{white-space:normal;width:50px;margin:0 0 0 auto}
+.needs .sub,.left.bad,.left.bad .no{color:var(--bad)}
+.chip{font-size:.9375rem;font-weight:800;background:var(--sun);color:#2a1c00;border-radius:99px;padding:6px 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:15px;background:var(--wash);color:var(--ink);text-decoration:none}
+.btn.main{background:var(--ink);color:var(--paper)}
+.card .acts{padding:0 12px 12px}.card .btn{padding:0 10px;background:light-dark(#ffffffa8,#ffffff1f)}.card .btn.main{background:var(--ink)}@media(max-width:359px){.acts .btn{padding:0 6px;gap:6px;font-size:1rem}}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.in>.acts .btn.main,.acts .btn:only-child{grid-column:1/-1}.in>.acts .btn:last-child:nth-child(2n+1):not(.main){grid-column:1/-1}.in>.acts .btn.main~.btn:last-child:nth-child(2n+1){grid-column:auto}.in>.acts .btn.main~.btn:last-child:nth-child(2n){grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:18px 14px;margin-top:12px}
+.cell{text-align:left;padding:0;align-self:start}.cell .tile{width:100%;height:auto;aspect-ratio:1;border-radius:20px}
+.cell .name{font-size:.9375rem;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cell .sub{font-size:.8125rem;margin-top:1px}
+#all{width:100%;margin-top:18px}
+.month{grid-column:1/-1;font-size:.9375rem;font-weight:800;color:var(--soft);margin-top:6px}
+.empty{padding:20px 0 6px;max-width:32em}.empty p{color:var(--soft);margin:4px 0 16px}
+footer{color:var(--soft);font-size:.875rem;padding-block:0 calc(28px + env(safe-area-inset-bottom))}footer p:last-child{border-top:1px solid var(--line);padding-top:16px}#note{padding-bottom:12px}
+@media(min-width:720px){#big{--max:124px}#what{font-size:1.625rem}.say{min-height:206px}#scene{height:172px}}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px}main:has(#past[hidden]){grid-template-columns:minmax(0,680px)}}
+
+/* Sheets */
+dialog{border:0;padding:0;color:var(--ink);background:var(--paper);width:100%;max-width:560px;max-height:min(92dvh,860px);margin:auto auto 0;border-radius:30px 30px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:light-dark(#17233f80,#000000a6)}
+dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+@media(min-width:700px){dialog{margin:auto;border-radius:30px}}
+.in{padding:22px 22px calc(26px + env(safe-area-inset-bottom))}
+.cap{position:sticky;top:0;z-index:2;height:0}
+.cap::before{content:"";position:absolute;inset:0 0 auto;height:86px;background:linear-gradient(var(--paper) 68px,transparent);opacity:0;transition:opacity .16s;pointer-events:none}
+.cap b{position:absolute;inset:14px 76px auto 22px;line-height:44px;font-size:1.0625rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .16s;pointer-events:none}
+.cap.on::before,.cap.on b{opacity:1}
+.shut{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;background:var(--wash);display:grid;place-items:center}
+h2:focus{outline:0}#plus{transition:opacity .2s}html:has(dialog[open]) #plus{opacity:0}
+.hd{display:flex;gap:16px;align-items:center;margin-bottom:18px;padding-right:48px}.in>h2:first-of-type,.in>h2:first-of-type+p{padding-right:52px}.hd .tile{width:92px;height:92px;border-radius:24px}
+.hd h2,.in>h2:first-of-type{margin:0;font-size:1.4375rem;line-height:1.15;overflow-wrap:anywhere}.hd p{color:var(--soft);margin-top:4px;line-height:1.3}.hd p.bad{color:var(--bad)}
+.in h3{font-size:1.0625rem;font-weight:900;margin:26px 0 8px}
+.way{list-style:none;padding:0;margin:24px 0 0}
+.way li{position:relative;padding:0 0 18px 40px;line-height:1.3}
+.way li::before{content:"";position:absolute;left:11px;top:14px;bottom:-14px;width:4px;border-radius:2px;background:var(--ink)}
+.way li.to::before,.way li.now-::before{background:repeating-linear-gradient(var(--soft) 0 5px,transparent 5px 11px);opacity:.55}
+.way li:last-child{padding-bottom:0}.way li:last-child::before{display:none}
+.way .dot{position:absolute;left:5px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--paper)}
+.way .to .dot{background:var(--paper);border:3px solid var(--soft)}.way .to{color:var(--soft)}
+.way .pic .dot{width:34px;height:34px;left:-4px;top:-6px;border:0;display:grid;place-items:center;background:var(--sun);color:#2a1c00;box-shadow:0 0 0 3px var(--paper)}.way .pic.to .dot{background:var(--wash);color:var(--soft)}
+.way .pic .dot svg{width:20px;height:20px}.way .now{font-weight:800;font-size:1.0625rem}
+.way time{display:block;font-size:.875rem;font-weight:600;color:var(--soft)}
+.things{padding:0;list-style:none}.things li{padding:7px 0;border-top:1px solid var(--line)}.things li:first-child{border:0}
+dl{display:grid;gap:0}dl div{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;border-top:1px solid var(--line)}dl div:first-child{border:0}
+dt{color:var(--soft);flex:none}dd{text-align:right;overflow-wrap:anywhere;font-weight:700}
+.copy{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:1rem;font-weight:800;text-align:right;overflow-wrap:anywhere}
+.write{background:var(--badwash);border-radius:20px;padding:16px;margin-bottom:12px}.write .btn{width:100%}.write p:last-child{margin:14px 0 0}.write p{margin-bottom:10px;line-height:1.35}.write blockquote{margin:0 0 14px;background:var(--paper);border-radius:14px;padding:12px 14px;line-height:1.45;overflow-wrap:anywhere}
+.small{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:22px;border-top:1px solid var(--line);padding-top:8px}.small button{min-height:44px;padding:0;font-size:.9375rem;color:var(--soft)}
+form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:6px;font-weight:800;font-size:.9375rem}
+input,select,textarea{font-size:max(16px,1.0625rem);font-weight:600;width:100%;min-height:50px;border-radius:15px;border:2px solid var(--line);background:var(--paper);color:inherit;padding:11px 14px}
+textarea{min-height:92px;resize:none;line-height:1.35}select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:7px 7px;background-position:right 23px center,right 17px center;background-repeat:no-repeat;padding-right:42px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink)}
+#found{font-size:.9375rem;color:var(--soft);min-height:1.4em;margin-top:-6px}
+.btn:disabled{opacity:.4;cursor:default}
+#toast{position:fixed;inset:auto 14px calc(14px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--paper);border:0;border-radius:18px;padding:7px 7px 7px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;z-index:9;animation:up .25s;font-weight:700}
+#toast button,#toast a{min-height:44px;padding:0 16px;border-radius:13px;background:light-dark(#ffffff24,#0e142518);color:inherit;font-weight:800;text-decoration:none;display:grid;place-items:center;flex:none}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>if(location.protocol==='file:')document.write('<script src="sample.js"><\/script>') /* opened from disk: made-up parcels, to see how it looks */</script>
+<header id="top">
+<div class="col bar"><button id="check" class="pill"><span id="turn"></span><span id="fresh">Opening</span></button><button id="plus" class="round" aria-label="Add a parcel"></button></div>
+<div class="col say"><h1><span id="big">Parcels</span> <span id="what">Opening your list</span></h1><p id="more"></p></div>
+<div id="scene" aria-hidden="true">
+<svg class="stars" viewBox="0 0 400 100" preserveAspectRatio="xMidYMid slice"><circle cx="24" cy="30" r="1.3"/><circle cx="78" cy="58" r="1"/><circle cx="132" cy="18" r="1.4"/><circle cx="176" cy="50" r="1"/><circle cx="222" cy="26" r="1.2"/><circle cx="252" cy="64" r="1"/><circle cx="372" cy="22" r="1.4"/><circle cx="318" cy="12" r="1"/></svg>
+<span class="orb"></span>
+<svg class="cloud" viewBox="0 0 90 30"><path d="M12 28a11 11 0 0 1 2-22 17 17 0 0 1 31-2 13 13 0 0 1 21 6 9.500 9.500 0 0 1 12 18Z"/></svg><svg class="cloud two" viewBox="0 0 90 30"><path d="M12 28a11 11 0 0 1 2-22 17 17 0 0 1 31-2 13 13 0 0 1 21 6 9.500 9.500 0 0 1 12 18Z"/></svg>
+<svg class="hills" viewBox="0 0 400 92" preserveAspectRatio="none"><path fill="var(--h1)" d="M0 44C54 10 118 14 182 38S322 10 400 32V92H0Z"/><path fill="var(--h2)" d="M0 70C82 42 156 72 236 60S346 48 400 58V92H0Z"/></svg>
+<div class="road"></div>
+<div class="stage col"><div id="track" style="--p:0;--x:0px">
+<div class="lane"><i></i><i></i><b style="--at:0"></b><b style="--at:.3"></b><b style="--at:.6"></b><b style="--at:.92"></b></div>
+<svg id="house" viewBox="0 0 104 112"><circle cx="8" cy="72" r="17" fill="#4f9e6b"/><rect x="5" y="80" width="6" height="32" rx="2" fill="#7a4d2a"/><rect x="24" y="52" width="70" height="60" rx="5" fill="light-dark(#fff,#dfe5f5)"/><rect x="78" y="52" width="16" height="60" rx="5" fill="#17233f" opacity=".07"/><rect x="74" y="12" width="12" height="26" rx="2" fill="#c94a2a"/><path d="M13 57 55 15a6 6 0 0 1 8 0l42 42a4 4 0 0 1-3 7H16a4 4 0 0 1-3-7Z" fill="#f0603a"/><path d="M59 13 105 57a4 4 0 0 1-3 7H84Z" fill="#17233f" opacity=".1"/><rect x="50" y="78" width="21" height="34" rx="4" fill="light-dark(#17233f,#33415f)"/><circle cx="66" cy="96" r="1.8" fill="#ffd25e"/><g fill="#ffd25e"><rect x="31" y="74" width="13" height="14" rx="3"/><rect x="77" y="74" width="11" height="14" rx="3"/></g><circle cx="59" cy="46" r="6" fill="#ffd25e"/></svg>
+<div id="box" hidden></div>
+<div id="truck" class="off"><svg class="t" viewBox="0 0 128 88"><path class="beam" d="M124 58 214 44v36H124Z"/><rect x="0" y="68" width="122" height="9" rx="4" fill="var(--under)"/><rect x="0" y="4" width="92" height="67" rx="11" fill="var(--truck)"/><path d="M94 26h15c5 0 9 3 11 7l6 13c1 2 1 4 1 7v15a4 4 0 0 1-4 4H94Z" fill="var(--cab)"/><path d="M100 33h9c3 0 5 2 6 4l5 12h-20Z" fill="#dff1ff"/><rect x="121" y="58" width="7" height="8" rx="3" fill="#fff3c4"/><g class="w"><circle cx="26" cy="76" r="12" fill="#17233f"/><circle cx="26" cy="76" r="5" fill="#cdd7ea"/><rect x="25" y="66" width="2" height="6" fill="#cdd7ea"/></g><g class="w"><circle cx="104" cy="76" r="12" fill="#17233f"/><circle cx="104" cy="76" r="5" fill="#cdd7ea"/><rect x="103" y="66" width="2" height="6" fill="#cdd7ea"/></g></svg><div id="cargo"></div><span id="count" hidden></span></div>
+</div></div></div>
+</header>
+<main class="col"><section id="list"></section><section id="past" hidden><h2>Delivered</h2><input id="find" type="search" placeholder="Find any parcel" aria-label="Find any parcel" autocomplete="off"><div id="grid" class="grid"></div><button id="all" class="btn"></button></section></main>
+<footer class="col"><p id="note" hidden></p><p>Shops and couriers are checked every 2 hours, from your orders email. <claude-share></claude-share></p></footer>
+
+<dialog id="sheet" aria-label="Parcel"><div class="cap"><b aria-hidden="true"></b><button class="shut" data-shut aria-label="Close"></button></div><div class="in" id="body"></div></dialog>
+<dialog id="add" aria-label="Add a parcel"><div class="cap"><b aria-hidden="true">Add a parcel</b><button class="shut" data-shut aria-label="Close"></button></div><div class="in"><h2 id="addhead">Add a parcel</h2><p id="addsay" style="color:var(--soft);margin-top:6px">For one that didn't come through your orders email.</p>
+<form id="addform"><label for="paste">Tracking number, or the courier's message<textarea id="paste" placeholder="Paste it here" autocomplete="off"></textarea></label><p id="found" role="status"></p>
+<label for="who">Courier<select id="who"><option value="">I don't know</option><option>Other</option></select></label>
+<label for="thing" id="thingrow">What is it?<input id="thing" maxlength="26" autocomplete="off" placeholder="Shoes from Mum"></label><button class="btn main" id="save" disabled>Add parcel</button></form></div></dialog>
+<dialog id="namer" aria-label="Rename"><div class="cap"><b aria-hidden="true">Rename parcel</b><button class="shut" data-shut aria-label="Close"></button></div><div class="in"><h2>Rename parcel</h2><form id="nameform"><label for="nick">Name<input id="nick" maxlength="26" autocomplete="off"></label><button class="btn main">Save</button></form></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+/* Icons: Phosphor Icons, MIT licence, (c) 2023 Phosphor Icons, phosphoricons.com */
+const ICON={"ui":{"plus":"M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z","x":"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z","check":"M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z","copy":"M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z","magnifyingglass":"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z","caretright":"M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z","arrowsclockwise":"M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z","warning":"M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z","pencilsimple":"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z","envelopesimple":"M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z","house":"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z","truck":"M255.42,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,255.42,117ZM192,88h34.58l9.6,24H192ZM32,72H176v64H32ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm81-24H111a32,32,0,0,0-62,0H32V152H176v12.31A32.11,32.11,0,0,0,161,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm48-24H223a32.06,32.06,0,0,0-31-24V128h48Z","phone":"M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"},"st":{"handsoap":"M184,96.8V88a32,32,0,0,0-32-32H136V32h32a8,8,0,0,1,8,8,8,8,0,0,0,16,0,24,24,0,0,0-24-24H104a8,8,0,0,0,0,16h16V56H104A32,32,0,0,0,72,88v8.8A40.07,40.07,0,0,0,40,136v80a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136A40.07,40.07,0,0,0,184,96.8ZM104,72h48a16,16,0,0,1,16,16v8H88V88A16,16,0,0,1,104,72Z","tshirt":"M247.59,61.22,195.83,33A8,8,0,0,0,192,32H160a8,8,0,0,0-8,8,24,24,0,0,1-48,0,8,8,0,0,0-8-8H64a8,8,0,0,0-3.84,1L8.41,61.22A15.76,15.76,0,0,0,1.82,82.48l19.27,36.81A16.37,16.37,0,0,0,35.67,128H56v80a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V128h20.34a16.37,16.37,0,0,0,14.58-8.71l19.27-36.81A15.76,15.76,0,0,0,247.59,61.22ZM35.67,112a.62.62,0,0,1-.41-.13L16.09,75.26,56,53.48V112Zm185.07-.14a.55.55,0,0,1-.41.14H200V53.48l39.92,21.78Z","sneaker":"M228.65,129.11l-28.06-9.35a4,4,0,0,0-2.63,0l-43.23,15.72A8.14,8.14,0,0,1,152,136a8,8,0,0,1-7.71-5.88,8.17,8.17,0,0,1,5.22-9.73L168,113.67a2.54,2.54,0,0,0-.06-4.8,23.93,23.93,0,0,1-8.8-5.25,4,4,0,0,0-4.17-.91l-24.22,8.8a8,8,0,0,1-10.44-5.39,8.17,8.17,0,0,1,5.22-9.73L146,88.93a4,4,0,0,0,2.31-5.34l-3.06-7.16a4,4,0,0,0-5.05-2.19l-25.5,9.27a8,8,0,0,1-10.44-5.39,8.17,8.17,0,0,1,5.22-9.73l24-8.73a4,4,0,0,0,2.31-5.33L130.39,41.6s0-.07,0-.1A16,16,0,0,0,110.25,33L34.53,60.49A16.05,16.05,0,0,0,24,75.53V192a16,16,0,0,0,16,16H240a16,16,0,0,0,16-16V167.06A40,40,0,0,0,228.65,129.11ZM240,192H40V176H240Z","handbag":"M239.89,198.12l-14.26-120a16,16,0,0,0-16-14.12H176a48,48,0,0,0-96,0H46.33a16,16,0,0,0-16,14.12l-14.26,120A16,16,0,0,0,20,210.6a16.13,16.13,0,0,0,12,5.4H223.92A16.13,16.13,0,0,0,236,210.6,16,16,0,0,0,239.89,198.12ZM96,104a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Zm32-72a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Zm48,72a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Z","sparkle":"M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z","watch":"M175.3,63.53l-6.24-34.38A16,16,0,0,0,153.32,16H102.68A16,16,0,0,0,86.94,29.15L80.7,63.53a79.9,79.9,0,0,0,0,128.94l6.24,34.38A16,16,0,0,0,102.68,240h50.64a16,16,0,0,0,15.74-13.15l6.24-34.38a79.9,79.9,0,0,0,0-128.94ZM102.68,32h50.64l3.91,21.55a79.75,79.75,0,0,0-58.46,0Zm50.64,192H102.68l-3.91-21.55a79.75,79.75,0,0,0,58.46,0ZM168,136H128a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16Z","sunglasses":"M200,40a8,8,0,0,0,0,16,16,16,0,0,1,16,16v56H40V72A16,16,0,0,1,56,56a8,8,0,0,0,0-16A32,32,0,0,0,24,72v92a44,44,0,0,0,88,0V144h32v20a44,44,0,0,0,88,0V72A32,32,0,0,0,200,40ZM91.22,179.22a8,8,0,0,1-11.31,0L58.34,157.66a8,8,0,0,1,11.32-11.32l21.56,21.57A8,8,0,0,1,91.22,179.22Zm120,0a8,8,0,0,1-11.31,0l-21.57-21.56a8,8,0,0,1,11.32-11.32l21.56,21.57A8,8,0,0,1,211.22,179.22Z","tooth":"M168,24H88A56,56,0,0,0,32,79.75c0,42.72,8,75.4,14.7,95.28,8.72,25.8,20.62,45.49,32.64,54A15.67,15.67,0,0,0,88.47,232a16.09,16.09,0,0,0,16-14.9c.85-11.52,5-49.11,23.53-49.11s22.68,37.59,23.53,49.11a16.09,16.09,0,0,0,9.18,13.36,15.69,15.69,0,0,0,15.95-1.41c12-8.53,23.92-28.22,32.64-54C216,155.15,224,122.47,224,79.75A56,56,0,0,0,168,24Zm3,56.57A8,8,0,1,1,165,95.42L128,80.61,91,95.42A8,8,0,1,1,85,80.57L106.46,72,85,63.42A8,8,0,1,1,91,48.57l37,14.81,37-14.81A8,8,0,1,1,171,63.42L149.54,72Z","firstaidkit":"M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56Zm-64,88H136v16a8,8,0,0,1-16,0V144H104a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16a8,8,0,0,1,0,16Zm8-88H96V48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z","lamp":"M246.68,156.4A8,8,0,0,1,240,160H208v32a8,8,0,0,1-16,0V160H136v48h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V160H16a8,8,0,0,1-7.35-11.15l48-112A8,8,0,0,1,64,32H192a8,8,0,0,1,7.35,4.85l48,112A8,8,0,0,1,246.68,156.4Z","couch":"M16,100V72A16,16,0,0,1,32,56h84a4,4,0,0,1,4,4v76H64a32,32,0,0,0-32-32H20A4,4,0,0,1,16,100Zm208,4h12a4,4,0,0,0,4-4V72a16,16,0,0,0-16-16H140a4,4,0,0,0-4,4v76h56A32,32,0,0,1,224,104Zm8,16h-8a16,16,0,0,0-16,16v8a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8v-8a16,16,0,0,0-16-16H24A16,16,0,0,0,8,136v32a16,16,0,0,0,16,16h8v15.73A8.18,8.18,0,0,0,39.47,208,8,8,0,0,0,48,200V184H208v15.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V184h8a16,16,0,0,0,16-16V136A16,16,0,0,0,232,120Z","cookingpot":"M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm94.4,35.2a8,8,0,0,0-11.2-1.6L224,104V80a8,8,0,0,0-8-8H40a8,8,0,0,0-8,8v24L12.8,89.6a8,8,0,0,0-9.6,12.8L32,124v60a32,32,0,0,0,32,32H192a32,32,0,0,0,32-32V124l28.8-21.6A8,8,0,0,0,254.4,91.2Z","spraybottle":"M200,80a8,8,0,0,0,8-8,56.06,56.06,0,0,0-56-56H80A16,16,0,0,0,64,32V80a24,24,0,0,1-24,24,8,8,0,0,0,0,16A40,40,0,0,0,80,80h32v24.62a23.87,23.87,0,0,1-9,18.74L87,136.15a39.79,39.79,0,0,0-15,31.23V224a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V211.47A270.88,270.88,0,0,0,174,80ZM80,32h72a40.08,40.08,0,0,1,39.2,32H80Z","plug":"M237.66,77.66,203.31,112l26.35,26.34a8,8,0,0,1-11.32,11.32L212,143.31l-53,53a40,40,0,0,1-56.57,0L86.75,180.57,37.66,229.66a8,8,0,0,1-11.32-11.32l49.09-49.09L59.72,153.54a40,40,0,0,1,0-56.57l53-53-6.35-6.34a8,8,0,0,1,11.32-11.32L144,52.69l34.34-34.35a8,8,0,1,1,11.32,11.32L155.31,64,192,100.69l34.34-34.35a8,8,0,0,1,11.32,11.32Z","devicemobile":"M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z","laptop":"M232,168h-8V72a24,24,0,0,0-24-24H56A24,24,0,0,0,32,72v96H24a8,8,0,0,0-8,8v16a24,24,0,0,0,24,24H216a24,24,0,0,0,24-24V176A8,8,0,0,0,232,168ZM112,72h32a8,8,0,0,1,0,16H112a8,8,0,0,1,0-16ZM224,192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8v-8H224Z","headphones":"M232,128v56a24,24,0,0,1-24,24H192a24,24,0,0,1-24-24V144a24,24,0,0,1,24-24h23.65a87.71,87.71,0,0,0-87-80H128a88,88,0,0,0-87.64,80H64a24,24,0,0,1,24,24v40a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V128A104.11,104.11,0,0,1,201.89,54.66,103.41,103.41,0,0,1,232,128Z","camera":"M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z","bookopen":"M240,56V200a8,8,0,0,1-8,8H160a24,24,0,0,0-24,23.94,7.9,7.9,0,0,1-5.12,7.55A8,8,0,0,1,120,232a24,24,0,0,0-24-24H24a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H88a32,32,0,0,1,32,32v87.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V80a32,32,0,0,1,32-32h64A8,8,0,0,1,240,56Z","pencilsimple":"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z","puzzlepiece":"M165.78,224H208a16,16,0,0,0,16-16V170.35A8,8,0,0,0,212.94,163a23.37,23.37,0,0,1-8.94,1.77c-13.23,0-24-11.1-24-24.73s10.77-24.73,24-24.73a23.37,23.37,0,0,1,8.94,1.77A8,8,0,0,0,224,109.65V72a16,16,0,0,0-16-16H171.78a35.36,35.36,0,0,0,.22-4,36,36,0,0,0-72,0,35.36,35.36,0,0,0,.22,4H64A16,16,0,0,0,48,72v32.22a35.36,35.36,0,0,0-4-.22,36,36,0,0,0,0,72,35.36,35.36,0,0,0,4-.22V208a16,16,0,0,0,16,16h42.22","gamecontroller":"M247.44,173.75a.68.68,0,0,0,0-.14L231.05,89.44c0-.06,0-.12,0-.18A60.08,60.08,0,0,0,172,40H83.89a59.88,59.88,0,0,0-59,49.52L8.58,173.61a.68.68,0,0,0,0,.14,36,36,0,0,0,60.9,31.71l.35-.37L109.52,160h37l39.71,45.09c.11.13.23.25.35.37A36.08,36.08,0,0,0,212,216a36,36,0,0,0,35.43-42.25ZM104,112H96v8a8,8,0,0,1-16,0v-8H72a8,8,0,0,1,0-16h8V88a8,8,0,0,1,16,0v8h8a8,8,0,0,1,0,16Zm40-8a8,8,0,0,1,8-8h24a8,8,0,0,1,0,16H152A8,8,0,0,1,144,104Zm84.37,87.47a19.84,19.84,0,0,1-12.9,8.23A20.09,20.09,0,0,1,198,194.31L167.8,160H172a60,60,0,0,0,51-28.38l8.74,45A19.82,19.82,0,0,1,228.37,191.47Z","babycarriage":"M215.58,54.55a7.53,7.53,0,0,0-1.32-1.27A79.68,79.68,0,0,0,160,32h-8a16,16,0,0,0-16,16v56H55.2A40.07,40.07,0,0,0,16,72a8,8,0,0,0,0,16,24,24,0,0,1,24,24,80.09,80.09,0,0,0,80,80h40A79.94,79.94,0,0,0,215.58,54.55Zm-6.91,16A63.73,63.73,0,0,1,223.48,104H166.81ZM160,48a63.59,63.59,0,0,1,36.69,11.61L152,95.35V48ZM104,224a16,16,0,1,1-16-16A16,16,0,0,1,104,224Zm104,0a16,16,0,1,1-16-16A16,16,0,0,1,208,224Z","pawprint":"M240,108a28,28,0,1,1-28-28A28,28,0,0,1,240,108ZM72,108a28,28,0,1,0-28,28A28,28,0,0,0,72,108ZM92,88A28,28,0,1,0,64,60,28,28,0,0,0,92,88Zm72,0a28,28,0,1,0-28-28A28,28,0,0,0,164,88Zm23.12,60.86a35.3,35.3,0,0,1-16.87-21.14,44,44,0,0,0-84.5,0A35.25,35.25,0,0,1,69,148.82,40,40,0,0,0,88,224a39.48,39.48,0,0,0,15.52-3.13,64.09,64.09,0,0,1,48.87,0,40,40,0,0,0,34.73-72Z","cookie":"M224,120a40,40,0,0,1-40-40,8,8,0,0,0-8-8,40,40,0,0,1-40-40,8,8,0,0,0-8-8A104,104,0,1,0,232,128,8,8,0,0,0,224,120ZM75.51,99.51a12,12,0,1,1,0,17A12,12,0,0,1,75.51,99.51Zm25,73a12,12,0,1,1,0-17A12,12,0,0,1,100.49,172.49Zm23-40a12,12,0,1,1,17,0A12,12,0,0,1,123.51,132.49Zm41,48a12,12,0,1,1,0-17A12,12,0,0,1,164.49,180.49Z","coffee":"M208,80H32a8,8,0,0,0-8,8v48a96.3,96.3,0,0,0,32.54,72H32a8,8,0,0,0,0,16H208a8,8,0,0,0,0-16H183.46a96.59,96.59,0,0,0,27-40.09A40,40,0,0,0,248,128v-8A40,40,0,0,0,208,80Zm24,48a24,24,0,0,1-17.2,23,95.78,95.78,0,0,0,1.2-15V97.38A24,24,0,0,1,232,120ZM112,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm32,0V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0ZM80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Z","pottedplant":"M200,144h-76.7l22.41-22.41a59.55,59.55,0,0,0,26.1,6.36,49.56,49.56,0,0,0,25.89-7.22c23.72-14.36,36.43-47.6,34-88.92a8,8,0,0,0-7.52-7.52c-41.32-2.43-74.56,10.28-88.93,34-9.35,15.45-9.59,34.11-.86,52L120,124.68l-12.21-12.21c6-13.25,5.57-27-1.39-38.48C95.53,56,70.61,46.41,39.73,48.22a8,8,0,0,0-7.51,7.51C30.4,86.6,40,111.52,58,122.4A38.22,38.22,0,0,0,78,128a45,45,0,0,0,18.52-4.19L108.69,136l-8,8H56a8,8,0,0,0,0,16h9.59L78.8,219.47A15.89,15.89,0,0,0,94.42,232h67.17a15.91,15.91,0,0,0,15.62-12.53L190.42,160H200a8,8,0,0,0,0-16Z","barbell":"M200,64V192a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V136H104v56a16,16,0,0,1-16,16H72a16,16,0,0,1-16-16V64A16,16,0,0,1,72,48H88a16,16,0,0,1,16,16v56h48V64a16,16,0,0,1,16-16h16A16,16,0,0,1,200,64ZM36,72H32A16,16,0,0,0,16,88v32H8.27A8.18,8.18,0,0,0,0,127.47,8,8,0,0,0,8,136h8v32a16,16,0,0,0,16,16h4a4,4,0,0,0,4-4V76A4,4,0,0,0,36,72Zm220,55.47a8.18,8.18,0,0,0-8.25-7.47H240V88a16,16,0,0,0-16-16h-4a4,4,0,0,0-4,4V180a4,4,0,0,0,4,4h4a16,16,0,0,0,16-16V136h8A8,8,0,0,0,256,127.47Z","gift":"M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16h60a4,4,0,0,0,4-4V120H40V88h80v32h16V88h80v32H136v92a4,4,0,0,0,4,4h60a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM84.51,59a13.69,13.69,0,0,1-4.5-10A16.62,16.62,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92C109.71,70.39,94,67.43,84.51,59Zm87,0c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08,13.69,13.69,0,0,1,171.49,59Z","wrench":"M232,96a72,72,0,0,1-100.94,66L79,222.22c-.12.14-.26.29-.39.42a32,32,0,0,1-45.26-45.26c.14-.13.28-.27.43-.39L94,124.94a72.07,72.07,0,0,1,83.54-98.78,8,8,0,0,1,3.93,13.19L144,80l5.66,26.35L176,112l40.65-37.52a8,8,0,0,1,13.19,3.93A72.6,72.6,0,0,1,232,96Z","envelopesimple":"M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-8,144H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z","package":"M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.35,44L178.57,92.29l-80.35-44Zm0,88L47.65,76,81.56,57.43l80.35,44Zm88,55.85h0l-80,43.79V133.83l32-17.51V152a8,8,0,0,0,16,0V107.56l32-17.51v85.76Z"}};
+/* SETTINGS: the only part that differs from person to person. The list below is for India. */
+const SET={
+  task:'',            /* id of the scheduled task (trig_...), for the Check now button */
+  locale:'en-IN',     /* how dates and numbers are written */
+  currency:'\u20b9',
+  help:'No answer in a few days? The National Consumer Helpline is free: call 1915.',   /* where to turn when a shop does not answer, '' for nothing */
+  phone:/^(91)?[6-9]\d{9}$/,   /* what a mobile number looks like, so that it is not taken for a tracking number */
+  /* find: the courier's name in a message. number: what its numbers look like, if they are typical. page: its tracking page. opens: true if the number goes at the end of that address, false if the person pastes it there. */
+  couriers:[
+    {name:'Blue Dart',find:/blue ?dart|bludrt/i,number:/^\d{11}$/,page:'https://www.bluedart.com/trackdartresultthirdparty?trackFor=0&trackNo=',opens:true},
+    {name:'Delhivery',find:/delhivery|dlhvry|dlvry/i,number:/^\d{13,14}$/,page:'https://www.delhivery.com/tracking',opens:false},
+    {name:'DTDC',find:/dtdc/i,number:/^[A-Z]\d{8}$/,page:'https://www.dtdc.com/track-your-shipment/',opens:false},
+    {name:'Ekart',find:/ekart/i,number:/^(FMP|EKART)[A-Z]?\d{8,}$/,page:'https://ekartlogistics.com/shipmenttrack/',opens:true},
+    {name:'India Post',find:/india ?post|speed ?post|inpost/i,number:/^[A-Z]{2}\d{9}IN$/,page:'https://www.indiapost.gov.in/',opens:false},
+    {name:'Xpressbees',find:/xpress ?bees|xpbees/i,number:/^\d{15,16}$/,page:'https://www.xpressbees.com/shipment/tracking?awbNo=',opens:true},
+    {name:'Shiprocket',find:/shiprocket/i,page:'https://shiprocket.co/tracking/',opens:true},
+    {name:'Shadowfax',find:/shadowfax/i,number:/^SF\d{8,}[A-Z]*$/,page:'https://www.shadowfax.in/track',opens:false},
+    {name:'Blitz',find:/blitz|grow ?simplee/i,number:/^GS\d{10}$/,page:'https://www.blitznow.in/track/',opens:true},
+    {name:'Trackon',find:/trackon/i,page:'https://www.trackon.in/courier-tracking',opens:false},
+    {name:'Amazon',find:/amazon/i,number:/^TBA\d{9,}$/}]};
+const $=i=>document.getElementById(i),DAY=864e5,NS='http://www.w3.org/2000/svg';
+let db=null,orders=[],sync=null,loaded=false,all=false,openId='',filled='',busy=null,timer=0,term='';
+const glue=x=>typeof x==='string'?x.replace(/ \+ (?=\d+$)/,' +\u00a0'):x;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=glue(x);return e};
+const icon=(n,k='ui')=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 256 256');s.setAttribute('aria-hidden','true');if(k==='ui')s.setAttribute('class','ic');p.setAttribute('d',ICON[k][n]||ICON.st[n]);s.append(p);return s};
+const btn=(t,c,f,i)=>{const b=el('button',c);if(i)b.append(icon(i));if(t)b.append(t);b.type='button';b.onclick=f;return b};
+const arr=v=>Array.isArray(v)?v:[],str=v=>typeof v==='string'?v.trim():'';
+const D=s=>{s=str(s);if(!s)return null;const d=new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T00:00':s);return isNaN(d)?null:d};
+const mid=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+const away=s=>{const d=D(s);return d?Math.round((mid(d)-mid(new Date()))/DAY):null};
+const fmt=(s,o)=>{const d=D(s);return d?d.toLocaleString(SET.locale,o):''};
+const short=s=>fmt(s,{day:'numeric',month:'short'}),clock=s=>fmt(s,{hour:'numeric',minute:'2-digit'}),stamp=s=>short(s)+', '+clock(s);
+const full=s=>fmt(s,{weekday:'long'})+' '+fmt(s,{day:'numeric',month:'long'}),brief=s=>fmt(s,{weekday:'short'})+' '+short(s);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s'),low=s=>s?s[0].toLowerCase()+s.slice(1):s,up=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const title=o=>{const i=arr(o.items).map(str).filter(Boolean);return str(o.nick)||str(o.title).replace(/\s*\+\s*\d+$/,'')||i[0]||'Order from '+(str(o.merchant)||'a shop')};
+const and=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+
+/* What kind of thing it is, for parcels without a photo */
+const KIND={teeth:['tooth',/tooth|dental|oral/],bag:['handbag',/\bbag|tote|pouch|wallet|backpack|luggage/],jewellery:['sparkle',/jewel|earring|necklace|bracelet|\bring\b/],beauty:['handsoap',/serum|cream|lotion|soap|shampoo|lip|makeup|skin|perfume|hair|sunscreen|nail/],shoes:['sneaker',/shoe|sneaker|sandal|slipper|heels|boots/],clothes:['tshirt',/shirt|dress|jeans|trouser|kurta|saree|jacket|hoodie|sock|top\b|pyjama|clothes/],watch:['watch',/watch/],glasses:['sunglasses',/sunglass|spectacle|lens/],health:['firstaidkit',/vitamin|medicine|tablet|protein|supplement|bandage/],kitchen:['cookingpot',/\bpan\b|\bpot\b|knife|bottle|kitchen|mug|plate|cooker/],furniture:['couch',/sofa|chair|table|shelf|desk|mattress/],home:['lamp',/lamp|light|curtain|cushion|bedsheet|towel|candle|hook|frame|rug/],cleaning:['spraybottle',/clean|detergent|spray/],audio:['headphones',/headphone|earbud|speaker|airpod/],phone:['devicemobile',/phone|mobile/],computer:['laptop',/laptop|keyboard|mouse|monitor/],camera:['camera',/camera/],electronics:['plug',/charger|cable|adapter|battery|plug|power/],books:['bookopen',/book|novel/],stationery:['pencilsimple',/\bpen\b|pencil|notebook|diary|paint/],games:['gamecontroller',/game|console/],toys:['puzzlepiece',/toy|puzzle|lego/],baby:['babycarriage',/baby|diaper/],pets:['pawprint',/\bpet\b|dog|cat food|litter/],coffee:['coffee',/coffee|\btea\b/],food:['cookie',/snack|chocolate|cookie|food/],plants:['pottedplant',/plant|seed|flower/],sport:['barbell',/gym|yoga|dumbbell|cricket|football/],gift:['gift',/gift/],tools:['wrench',/tool|drill|screw/],documents:['envelopesimple',/document|letter|card\b/],other:['package']};
+const kind=o=>{if(KIND[o.kind])return o.kind;const find=t=>Object.keys(KIND).find(k=>KIND[k][1]&&KIND[k][1].test(t.toLowerCase()));return find(title(o))||find(arr(o.items).join(' '))||'other'};
+function tile(o){const t=el('span','tile'),k=()=>{t.className='tile kraft';t.replaceChildren(icon(KIND[kind(o)][0],'st'))},p=str(o.photo);
+  if(/^[\w-]{8,}$/.test(p)||/^data:image\//.test(p)){const i=new Image;i.alt='';i.onerror=k;i.src=p.startsWith('data:')?p:'/_blob/'+p;t.append(i)}else k();return t}
+
+/* Nine stored states become five that matter. The person's own answer always wins. */
+const DONE=['cancelled','returned','unknown'],STEP={confirmed:0,shipped:1,in_transit:2,exception:2,out_for_delivery:3,delivered:4},AT=[0,.3,.6,.92,1];
+const step=o=>STEP[o.status]??1,idle=o=>{const n=away(o.updatedAt||o.orderedAt);return n==null?0:Math.max(0,-n)};
+const group=o=>{
+  if(o.closedBy)return'done';if(o.claim==='missing')return'needs';
+  if(o.status==='delivered'){const n=away(o.deliveredAt||o.updatedAt);return n!=null&&n>=-4?'confirm':'done'}
+  if(DONE.includes(o.status))return'done';
+  const e=away(o.eta);if(o.status==='exception')return'needs';
+  if(o.status==='out_for_delivery')return idle(o)>1?'needs':'today';
+  if(e!=null&&e<0)return'needs';if(e===0&&o.status!=='confirmed')return'today';
+  if(e==null&&idle(o)>=(o.status==='confirmed'?7:5))return'needs';
+  return'coming'};
+const now=o=>o.status==='confirmed'?'not shipped yet':low(str(o.latest))||(o.status==='shipped'?'shipped'+(str(o.courier)?' with '+o.courier:''):o.status==='out_for_delivery'?'out for delivery':'on the way');
+/* One parcel in words: big for the hero, line for a row. */
+function tell(o){const e=away(o.eta),g=o.g||group(o),cause=()=>{
+    if(o.claim==='missing')return['Missing','Marked delivered'+(D(o.deliveredAt)?' '+short(o.deliveredAt):'')+', but not with you','missing'];
+    if(o.status==='exception')return['Problem',str(o.latest)||'The courier reported a problem','problem'];
+    if(o.status==='out_for_delivery')return['Stuck','Went out '+short(o.updatedAt)+', then no news','stuck'];
+    if(e!=null&&e<0)return[plural(-e,'day')+' late','Was due '+brief(o.eta),'late'];
+    return['Stuck',o.status==='confirmed'?'Ordered '+plural(idle(o),'day')+' ago, not shipped':'No news for '+plural(idle(o),'day'),'stuck']};
+  if(g==='needs'){const[big,line,why]=cause();return{big,line,why}}
+  if(g==='today')return{big:'Today',line:o.status==='out_for_delivery'?'Out for delivery'+(str(o.etaWindow)?', '+low(str(o.etaWindow)):''):'Due today, '+now(o)};
+  if(g==='confirm')return{big:'Arrived',line:'Delivered '+(away(o.deliveredAt)===0?'today, '+clock(o.deliveredAt):D(o.deliveredAt)?stamp(o.deliveredAt):'by the courier')};
+  if(g==='coming')return{big:e===0?'Due today':e==null?(o.status==='confirmed'?'Ordered':'On its way'):e===1?'Tomorrow':plural(e,'day'),line:up(now(o))};
+  const w={delivered:'Delivered',cancelled:'Cancelled',returned:'Returned',unknown:'No news, tracking stopped'}[o.status]||'';
+  return{big:'',line:o.closedBy==='stopped'?'You stopped tracking it':D(o.deliveredAt)?'Came '+short(o.deliveredAt):o.closedBy==='received'?'Came '+short(o.closedAt):w}}
+const when=o=>D(o.deliveredAt)?o.deliveredAt:o.closedAt||o.updatedAt||o.orderedAt;
+
+/* Links */
+const web=(u,t,c,i)=>{if(!/^https:\/\//.test(str(u)))return null;const a=el('a','btn '+(c||''));if(i)a.append(icon(i));a.append(t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a};
+/* Couriers whose page opens on the parcel by its number (true), or needs the number pasted (false) */
+const TRACK=SET.couriers.filter(c=>c.page).map(c=>[c.find,c.page,!!c.opens]);
+function track(o,c){const n=str(o.trackingNo),name=str(o.courier),t='Track'+(name&&c?' on '+name:'');if(str(o.trackingUrl))return web(o.trackingUrl,t,c,'truck');
+  const r=n&&TRACK.find(r=>r[0].test(name));if(!r)return null;const a=web(r[2]?r[1]+encodeURIComponent(n):r[1],t,c,'truck');if(!r[2])a.addEventListener('click',()=>copy(n,'Number copied, paste it there'));return a}
+async function copy(t,say){try{await navigator.clipboard.writeText(t);toast(say||'Copied')}catch(e){toast('Copying is blocked here. Press and hold the text instead.')}}
+
+/* Saving, always with a way back */
+function toast(t,label,f){const b=$('toast');b.replaceChildren(el('span','',t));if(label){const x=typeof f==='string'?el('a','',label):el('button','',label);if(typeof f==='string'){x.href=f;x.target='_blank';x.rel='noopener noreferrer'}else x.onclick=()=>{b.hidden=true;f()};b.append(x)}else b.append(el('span'));
+  const d=document.querySelector('dialog[open]');(d||document.body).append(b);b.hidden=false;clearTimeout(timer);timer=setTimeout(()=>b.hidden=true,label?8000:3500)}
+async function set(id,x){try{await db.doc('orders/'+id).update(x);return true}catch(e){toast('That did not save. Try again.');return false}}
+async function mark(o,x,say){const was={};for(const k in x)was[k]=o[k]??'';if(await set(o.id,x))toast(say,'Undo',()=>set(o.id,was))}
+const iso=()=>new Date().toISOString();
+const got=o=>{shut();mark(o,{closedBy:'received',closedAt:iso(),claim:''},'Lovely, it arrived')};
+const lost=async o=>{if(await set(o.id,{claim:'missing',claimAt:iso()}))show(o.id)};
+
+/* The hero */
+function size(){const b=$('big'),r=document.createRange();b.style.fontSize='';r.selectNodeContents(b);const w=r.getBoundingClientRect().width,room=b.clientWidth;if(w>room&&room)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*room/w*.98+'px'}
+addEventListener('resize',size);document.fonts&&document.fonts.ready.then(size);
+function scene(o,mood,n){const t=$('truck'),k=$('track'),s=$('box'),away_=!o||mood==='home';t.classList.toggle('off',away_);const p=o?AT[step(o)]:0;k.style.setProperty('--p',p);
+  k.style.setProperty('--x',away_?(mood==='home'?'calc(100% - 92px)':'-60px'):'calc('+p+'*(100% - 204px) + 52px)');
+  k.querySelectorAll('.lane b').forEach((b,i)=>{b.classList.toggle('on',mood==='home'||!!o&&i<=step(o));b.hidden=!o});
+  if(o&&!away_)$('cargo').replaceChildren(tile(o));$('count').hidden=!(n>1);$('count').textContent=n;s.hidden=mood!=='home';if(!s.hidden)s.replaceChildren(tile(o))}
+function hero(o,mood,big,what,more,n){$('top').dataset.mood=mood;$('big').textContent=big;size();$('what').textContent=glue(what);$('more').textContent=more;
+  scene(o,mood,n)}
+const blank=o=>!str(o.trackingNo)&&['coming','today','needs'].includes(o.g),asks=o=>blank(o)&&o.needsNumber===true;
+const lap=o=>{const r=el('span','lap');r.setAttribute('aria-hidden','true');r.style.setProperty('--p',Math.min(AT[step(o)],.92));r.append(el('i'),el('i'),icon('truck'),icon('house'));return r};
+/* One card for each parcel, all alike. What can be done about it stands on its own card. */
+function card(o,ex){const d=el('div','card '+(ex!=null?'':o.g)),b=btn('','row',()=>show(o.id)),w=el('span'),t=tell(o),e=away(o.eta),l=el('span','left'),acts=[];
+  w.append(el('span','name',title(o)),el('span','sub',asks(o)&&o.g!=='needs'?'Number missing':t.line));if(str(o.cashDue)&&o.g==='today')w.append(el('span','cash','Keep '+o.cashDue+' ready'));
+  const when=(n,b)=>l.append(el('b','',n),el('small','',n===1?' day':' days'),el('span','no',b));
+  if(ex!=null)ex?when(ex,'left'):l.append(el('span','chip','Today'));
+  else{if(o.g!=='confirm')w.append(lap(o));
+    if(o.g==='coming')e?when(e,brief(o.eta)):l.append(e===0?el('span','chip','Today'):el('span','no','No date yet'));
+    if(o.g==='needs'&&t.why==='late'){l.classList.add('bad');when(-e,'late')}
+    if(o.g==='confirm')acts.push(btn('Yes, got it','btn main',()=>got(o)),btn('Not here','btn',()=>lost(o)));
+    if(asks(o)&&o.g!=='needs'&&!acts.length)acts.push(btn('Paste tracking number','btn main',()=>give(o)));
+    if(o.g==='needs')acts.push(btn('Get help','btn main',()=>show(o.id)),btn('I got it','btn',()=>got(o)));
+    if(o.g==='today'&&step(o)===3)acts.push(btn('I got it','btn',()=>got(o),'check'))}
+  b.append(tile(o),w,l);d.append(b);if(acts.length){const a=el('div','acts');a.append(...acts);d.append(a)}return d}
+function cell(o){const b=btn('','cell',()=>show(o.id)),r=away(o.returnBy);b.append(tile(o),el('span','name',title(o)),el('span','sub',r!=null&&r>=0?'Return by '+short(o.returnBy):tell(o).line));return b}
+
+function draw(){
+  if(!loaded)return;
+  const list=orders.map(o=>({...o,g:group(o)})),by=g=>list.filter(o=>o.g===g),far=(a,b)=>(str(a.eta)||'9').localeCompare(str(b.eta)||'9')||step(b)-step(a)||str(b.updatedAt).localeCompare(str(a.updatedAt));
+  const needs=by('needs').sort(far),today=by('today').sort((a,b)=>step(b)-step(a)),confirm=by('confirm'),coming=by('coming').sort(far),done=by('done').sort((a,b)=>str(when(b)).localeCompare(str(when(a)))),just=confirm.filter(o=>away(o.deliveredAt)===0);
+  const all_=needs.length+today.length+coming.length,of=all_>1?'of your '+all_+' parcels':'',cash=today.reduce((n,o)=>n+(Number(str(o.cashDue).replace(/[^\d.]/g,''))||0),0);
+  /* The top sums up. The parcels themselves are all in the list. */
+  if(today.length){const o=today[0],n=today.length;hero(o,'today','Today',n>1?n+' parcels are coming':all_>1?'1 '+of+' is coming':'Your parcel is coming',[n===1?str(o.etaWindow):'',cash?'keep '+SET.currency+cash.toLocaleString(SET.locale)+' ready':''].filter(Boolean).map((x,i)=>i?x:up(x)).join(', '),n)}
+  else if(needs.length){const o=needs[0],n=needs.length;hero(o,'needs',n>1?n+' to check':tell(o).big,n>1?of:all_>1?'1 '+of:'Your parcel needs a look','',n)}
+  else if(just.length){const n=just.length;hero(just[0],'home','Arrived',n>1?n+' parcels, today':'Today at '+clock(just[0].deliveredAt),'',n)}
+  else if(coming.length){const o=coming[0],e=away(o.eta),n=coming.length,your=n>1?'your next parcel':'your parcel';
+    if(e==null)hero(o,'calm',n>1?n+' coming':tell(o).big,'No delivery date yet','',1);
+    else hero(o,'calm',tell(o).big,e>1?'until '+your:e===1?your+' comes':up(your),e?full(o.eta):'Not shipped yet, so it may come later',1)}
+  else if(orders.length)hero(null,'none','All home','Nothing is on the way',done[0]?'Last was '+title(done[0])+', '+short(when(done[0])):'',0);
+  else hero(null,'none','No parcels','Your next order shows up here',"Order with your orders email, or forward an order mail to it.",0);
+  state();
+  const out=[],sec=(t,l)=>{if(l.length)out.push(el('h2','',t),...l.map(o=>card(o)))},q=term.toLowerCase();
+  const past=[...done],soon=past.filter(o=>{const n=away(o.returnBy);return n!=null&&n>=0&&n<=3});
+    sec('Arriving today',today);sec('Needs a look',needs);sec('Did you get '+(confirm.length>1?'these?':'this?'),confirm);
+    sec(coming.length+(today.length?' more':'')+' coming',coming);
+    if(soon.length)out.push(el('h2','','Last days to return'),...soon.map(o=>{const n=away(o.returnBy);return card(o,n)}));
+    if(!orders.length){const e=el('div','empty');e.append(el('h2','','Expecting something already?'),el('p','','Paste its tracking number and it joins the road home.'),btn('Add a parcel','btn main',add,'plus'));out.push(e)}
+  $('list').replaceChildren(...out);
+  const hits=q?list.filter(o=>[title(o),o.merchant,o.orderNo,o.trackingNo,o.courier,...arr(o.items)].join(' ').toLowerCase().includes(q)):all?past:past.slice(0,6);let m='';
+  $('past').hidden=!past.length&&!q;$('find').hidden=orders.length<8;$('all').hidden=!!q||past.length<7;$('all').textContent=all?'Show fewer':'See all '+past.length;
+  $('grid').replaceChildren(...hits.flatMap(o=>{const k=fmt(when(o),{month:'long',year:'numeric'}),x=all&&!q&&k!==m?[el('span','month',m=k)]:[];return[...x,cell(o)]}),...(q&&!hits.length?[el('span','month','Nothing matches that')]:[]));
+  if(openId&&$('sheet').open&&filled!==JSON.stringify(orders.find(o=>o.id===openId)))fill()}
+
+/* The sheet: one parcel, its road, and what can be done */
+function letter(o,why){const no=str(o.orderNo),head='Hi, my '+(no?'order '+no:'parcel')+(str(o.merchant)?' from '+o.merchant:''),c=str(o.trackingNo)?' Courier: '+(str(o.courier)||'not named')+', tracking number '+o.trackingNo+'.':'',last=str(o.latest)?' The last update was "'+str(o.latest)+'".':'';
+  return{missing:head+' is marked delivered'+(D(o.deliveredAt)?' on '+stamp(o.deliveredAt):'')+', but it has not reached me.'+c+' Please ask the courier for proof of delivery, and send it again or refund me.',late:head+' was due on '+short(o.eta)+' and has not arrived.'+c+last+' Please find out where it is and tell me the new delivery date.',problem:head+' has a delivery problem.'+c+last+' Please arrange a new delivery and tell me the date.',stuck:head+(o.status==='confirmed'?' was placed on '+short(o.orderedAt)+' and has not shipped.':' has not moved since '+short(o.updatedAt)+'.')+c+last+' Please find out where it is and tell me the new delivery date.'}[why]+' Thank you.'}
+function road(o){const l=el('ol','way'),ev=arr(o.events).slice().sort((a,b)=>str(b.at).localeCompare(str(a.at))),live=!['done','confirm'].includes(o.g),s=step(o);
+  const li=(c,t,at,i)=>{const e=el('li',c),d=el('span','dot');if(i)d.append(icon(i));e.append(d,el('span',c.includes('now')?'now':'',t));if(at)e.append(el('time','',at));l.append(e)};
+  if(live){const e=away(o.eta);li('to pic','Home',o.claim==='missing'?'Not with you yet':e==null?'No date yet':full(o.eta)+(e<0?', now late':''),'house');if(s<3&&o.status!=='exception')li('to','Out for delivery');if(s<1)li('to','Shipped')}
+  if(!ev.length)ev.push({text:up(now(o)),at:o.updatedAt});
+  ev.forEach((x,i)=>li(i?'':'pic now',str(x.text),D(x.at)?stamp(x.at):'',i?'':live?(s?'truck':'package'):'check'));return l}
+function fill(){const o=orders.map(o=>({...o,g:group(o)})).find(o=>o.id===openId),b=$('body');if(!o)return shut();filled=JSON.stringify(orders.find(o=>o.id===openId));const t=tell(o),y=b.parentNode.scrollTop;$('sheet').querySelector('.cap b').textContent=title(o);
+  const h=el('div','hd'),w=el('div'),e=away(o.eta);w.append(el('h2','',title(o)),el('p',o.g==='needs'?'bad':'',o.g==='coming'&&e!=null?(!e?'Today':e===1?'Tomorrow':'In '+plural(e,'day'))+', '+full(o.eta):t.line));h.append(tile(o),w);
+  const a=el('div','acts'),mail=c=>web(o.emailUrl,'Open email',c,'envelopesimple'),out=[h,a],add=(...l)=>l.forEach(x=>x&&a.append(x));
+  if(o.g==='confirm')add(btn('Yes, got it','btn main',()=>got(o)),btn('Not here','btn',()=>lost(o)),track(o),mail());
+  else if(o.g==='needs'){const m=letter(o,t.why),d=el('div','write'),p=el('p','',SET.help);p.hidden=!SET.help;
+    if(t.why==='missing')d.append(el('p','','First ask a neighbour or at your building\'s front desk. Couriers often leave it there.'));
+    d.append(el('p','',(t.why==='missing'?'Then send':'Send')+' this to the shop. It is their job to sort it out with the courier.'),el('blockquote','',m),btn('Copy message','btn main',()=>copy(m,'Message copied'),'copy'),p);out.splice(2,0,d);
+    add(btn(o.claim==='missing'?'It turned up':'I got it','btn',()=>got(o)),track(o),mail())}
+  else if(o.g==='done')add(o.closedBy?btn('Track again','btn',()=>{shut();mark(o,{closedBy:'',closedAt:'',claim:''},'Tracking it again')}):null,track(o),mail());
+  else{if(o.g==='today')add(btn('I got it','btn main',()=>got(o),'check'));const k=track(o,o.g==='today'?'':'main');const q=asks(o)&&o.g!=='today'&&btn('Paste tracking number','btn main',()=>give(o));add(q,k,mail(q||k||o.g==='today'?'':'main'));if(o.g!=='today')add(btn('I got it','btn',()=>got(o)))}
+  out.push(road(o));
+  const it=arr(o.items).map(str).filter(Boolean);if(it.length>1){const u=el('ul','things');it.forEach(i=>u.append(el('li','',i)));out.push(el('h3','','In this parcel'),u)}
+  const d=el('dl'),line=(k,v,c)=>{if(!v)return;const r=el('div'),n=el('dd');if(c){const b=btn('','copy',()=>copy(v));b.append(v,icon('copy'));b.setAttribute('aria-label','Copy '+v);n.append(b)}else n.textContent=v;r.append(el('dt','',k),n);d.append(r)};
+  line('Shop',str(o.merchant));line('Order',str(o.orderNo),1);line(str(o.courier)||'Tracking',str(o.trackingNo),1);line('Paid',str(o.amount));if(o.cashDue&&o.g!=='done')line('Pay at the door',str(o.cashDue));line('Return by',D(o.returnBy)?full(o.returnBy):'');
+  if(o.g!=='done')line('Checked',o.checkedVia&&o.checkedAt?stamp(o.checkedAt)+' on '+o.checkedVia:str(o.checkNote)||'From your order email');out.push(el('h3','','Details'),d);
+  const m=el('div','small');m.append(btn('Rename','',()=>{$('nick').value=title(o);pop($('namer'))}));if(blank(o))m.append(btn('Add number','',()=>give(o)));if(!['done','confirm'].includes(o.g))m.append(btn('Stop tracking','',()=>{shut();mark(o,{closedBy:'stopped',closedAt:iso()},'Stopped tracking')}));out.push(m);
+  b.replaceChildren(...out);b.parentNode.scrollTop=y}
+function show(id){openId=id;fill();const s=$('sheet');if(!s.open){pop(s);s.scrollTop=0}}
+/* A pop-up opens with the focus on its title, not on the X. Its strip comes once the title has slid away. */
+function pop(d){d.showModal();const h=d.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}
+function shut(){document.querySelectorAll('dialog[open]').forEach(d=>d.close())}
+$('sheet').onclose=()=>openId='';
+document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('scroll',()=>{const h=d.querySelector('h2');d.querySelector('.cap').classList.toggle('on',d.scrollTop>h.offsetTop+h.offsetHeight-40)},{passive:true})});
+document.querySelectorAll('[data-shut]').forEach(b=>{b.type='button';b.append(icon('x'));b.onclick=()=>b.closest('dialog').close()});
+$('nameform').onsubmit=async e=>{e.preventDefault();const o=orders.find(o=>o.id===openId),n=$('nick').value.trim();$('namer').close();if(o&&n!==title(o))mark(o,{nick:n},'Renamed')};
+
+/* Adding by hand: paste anything, the page finds the number and the courier */
+const NAMES=SET.couriers.map(c=>[c.name,c.find,c.number]);
+function scan(t){const words=[...t.toUpperCase().matchAll(/[A-Z0-9][A-Z0-9-]{6,}/g)].map(m=>({w:m[0].replace(/-+$/,''),near:/(AWB|TRACK\w*|WAYBILL|CONSIGNMENT|SHIPMENT|DOCKET|NUMBER|NO|ID)[^A-Z0-9]{0,4}$/.test(t.toUpperCase().slice(0,m.index))}));
+  let best=null,top=0;for(const{w,near}of words){const d=w.replace(/\D/g,'').length;if(d<6||w.length>25||SET.phone.test(w)&&!near)continue;const shape=NAMES.find(n=>n[2]&&n[2].test(w)),s=d/w.length+(near?2:0)+(shape?1.5:0);if(s>top){top=s;best={no:w,shape:shape&&shape[0]}}}
+  const said=NAMES.find(n=>n[1].test(t));return best?{no:best.no,who:said?said[0]:best.shape||''}:null}
+let hit=null;
+let into='';
+const shop=o=>str(o.merchant)||'shop';
+/* Without a parcel: a new one. With a parcel: its missing number. */
+const add=o=>{into=o&&o.trackingNo!=null?o.id:'';$('addhead').textContent=$('add').querySelector('.cap b').textContent=into?'Tracking number':'Add a parcel';$('addsay').textContent=into?'Open your order in the '+shop(o)+' app and copy the tracking or AWB number. The courier\u2019s message works too.':'For one that didn\u2019t come through your orders email.';
+  $('thingrow').hidden=!!into;$('save').textContent=into?'Save number':'Add parcel';$('addform').reset();hit=null;$('save').disabled=true;$('found').textContent='';pop($('add'));$('paste').focus()};
+const give=o=>add(o);
+$('paste').oninput=()=>{hit=scan($('paste').value);$('save').disabled=!hit;if(hit)$('who').value=hit.who;$('found').textContent=hit?'Found '+hit.no+(hit.who?', '+hit.who:''):$('paste').value.trim()?'No tracking number in that yet':''};
+$('addform').onsubmit=async e=>{e.preventDefault();if(!hit||!db)return;const at=iso(),same=orders.find(o=>str(o.trackingNo).toUpperCase()===hit.no);if(same){$('add').close();show(same.id);toast('You already have this one');return}
+  if(into){const o=orders.find(o=>o.id===into),w=$('who').value,x={trackingNo:hit.no,courier:w==='Other'?'':w,trackingUrl:'',needsNumber:false,checkedAt:''};if(o&&o.status==='confirmed')Object.assign(x,{status:'shipped',latest:'',updatedAt:at});$('add').close();if(o&&await set(o.id,x))toast('Saved. Look it up now?','Check now',look);return}
+  const who=$('who').value,n=$('thing').value.trim(),o={title:n||(who&&who!=='Other'?who+' parcel':'My parcel'),nick:n,merchant:'',orderNo:'',items:[],amount:'',cashDue:'',status:'shipped',courier:who==='Other'?'':who,trackingNo:hit.no,trackingUrl:'',orderUrl:'',emailUrl:'',emailId:'',orderedAt:at,updatedAt:at,deliveredAt:'',eta:'',etaWindow:'',latest:'Added by you',checkedAt:'',checkedVia:'',checkNote:'',events:[{at,text:'Added by you'}],closedBy:'',closedAt:'',kind:'',photo:'none',byHand:true};
+  try{await db.doc('orders/own-'+Date.now().toString(36)).set(o);$('addform').reset();hit=null;$('save').disabled=true;$('found').textContent='';$('add').close();toast('Added. Look it up now?','Check now',look)}catch(x){toast('That did not save. Try again.')}};
+
+/* Check now: starts the update task that otherwise runs every 2 hours */
+const SERVER='Claude Code Remote',PAGE='https://claude.ai/code/routines/'+SET.task,sign=()=>JSON.stringify(orders.map(o=>[o.id,o.status,o.latest,o.eta]).sort());
+function state(){const h=sync&&D(sync.lastRunAt)?(Date.now()-D(sync.lastRunAt))/36e5:null,p=$('check');
+  if(busy&&sync&&D(sync.lastRunAt)>busy.at){const same=busy.was===sign();busy=null;toast(same?'Checked just now, nothing new':'Checked just now, your list is up to date')}
+  if(busy&&Date.now()-busy.at>3e5)busy=null;p.classList.toggle('busy',!!busy);
+  $('fresh').textContent=busy?'Checking, about a minute':h==null?'Check now':h>4?'Last checked '+stamp(sync.lastRunAt):'Checked '+clock(sync.lastRunAt);
+  p.setAttribute('aria-label',$('fresh').textContent+(busy?'':'. Check now'));const note=str(sync&&sync.note);$('note').textContent=note;$('note').hidden=!note}
+async function look(){if(busy)return;if(sync&&Date.now()-D(sync.lastRunAt)<12e4)return toast('Checked a moment ago');busy={at:Date.now(),was:sign()};state();
+  const sorry=()=>{busy=null;state();toast('A check can’t be started from here.','Open the task',PAGE)};
+  try{const mcp=window.claude&&await window.claude.use('mcp');if(!mcp)return sorry();
+    const key=async()=>{const d=await mcp.describeTool(SERVER,'fire_trigger'),k=Object.keys(d.inputSchema?.properties||{});return k.find(x=>/trigger.*id/i.test(x))||k.find(x=>/id$/i.test(x))||'trigger_id'};
+    let k='trigger_id';try{k=await key()}catch(e){}
+    try{await mcp.callTool(SERVER,'fire_trigger',{[k]:SET.task})}catch(e){if(e.code!=='tool_error')throw e;const n=await key();if(n===k)throw e;await mcp.callTool(SERVER,'fire_trigger',{[n]:SET.task})}
+    setTimeout(state,301e3)}catch(e){if(e&&e.code==='cancelled'){busy=null;return state()}sorry()}}
+
+$('who').lastElementChild.before(...SET.couriers.map(c=>el('option','',c.name)));$('turn').append(icon('arrowsclockwise'));$('plus').append(icon('plus'));$('plus').onclick=add;$('check').onclick=look;
+$('find').oninput=()=>{term=$('find').value.trim();draw()};$('all').onclick=()=>{all=!all;draw()};
+setInterval(()=>{if(!document.hidden)draw()},6e4);
+(async()=>{
+  const fail=()=>{if(!loaded){hero(null,'none','Not loaded','Your parcels did not open','Check that you are signed in to Claude, then open this page again.',0);$('fresh').textContent='Offline'}},t=setTimeout(fail,12000);
+  try{db=window.claude&&await window.claude.use('db');if(!db){clearTimeout(t);return fail()}
+    db.collection('orders').limit(1000).onSnapshot(s=>{clearTimeout(t);loaded=true;orders=s.docs.map(d=>({...d.data(),id:d.id}));draw()},fail);
+    db.doc('meta/sync').onSnapshot(s=>{sync=s.exists?s.data():null;state()},()=>{});
+  }catch(e){clearTimeout(t);fail()}
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

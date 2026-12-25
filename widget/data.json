@@ -1,0 +1,5 @@
+{"at": "NOW", "items": [
+ {"title": "Desk lamp", "line": "Out for delivery", "day": "DAY+0", "state": "today", "step": 3, "kind": "home", "why": ""},
+ {"title": "Running shoes", "line": "Reached your city", "day": "DAY+2", "state": "way", "step": 2, "kind": "shoes", "why": ""},
+ {"title": "Coffee beans", "line": "Not shipped yet", "day": "DAY+5", "state": "prep", "step": 0, "kind": "coffee", "why": ""}],
+ "came": [{"title": "Paperback novel", "day": "DAY-3", "kind": "books"}]}

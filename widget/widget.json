@@ -1,0 +1,41 @@
+{
+ "skill": "e73a1e9e.9c62c9dc",
+ "harness": "1.1",
+ "name": "My Parcels",
+ "prompt": "A widget that shows my online orders that are on the way, from all shops and delivery partners in one place, with the latest tracking state. A cloud session checks my Gmail and the shop and courier websites every 2 hours. No food delivery or quick commerce. A tap anywhere on the widget opens my parcels app page. Show first how many days are left until the next parcel, then what arrives today, what needs a look, and what comes after.",
+ "look": {
+  "level": 3,
+  "style": "Road home",
+  "idea": "Days until the next parcel, and how far it is",
+  "hero": "The days left, over a road with a truck",
+  "archetype": "number",
+  "palette": "sky blue, navy, marigold truck; gold sky today, coral for trouble",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "asked",
+   "words": "every 2 hours",
+   "cron": "CRON_TZ=TIME_ZONE MINUTE */2 * * *",
+   "when": "every 2 hours",
+   "reads": [
+    "Gmail"
+   ],
+   "most": {
+    "items": 15,
+    "came": 4
+   }
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
